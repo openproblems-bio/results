@@ -79,9 +79,12 @@ def main() -> int:
         for fname, sfile in PARTS.items()
     }
 
-    releases = sorted(p.parent for p in root.glob("*/*/task_info.json"))
+    # Discover partial releases even when their required task_info.json is missing.
+    releases = sorted({
+        path.parent for path in root.glob("*/*/*.json") if path.name in PARTS
+    })
     if not releases:
-        sys.exit("No releases found (expected <task>/<version>/task_info.json).")
+        sys.exit("No releases found (expected results JSON files under <task>/<version>/).")
 
     errors = []
     for rel in releases:
